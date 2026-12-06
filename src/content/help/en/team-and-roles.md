@@ -25,13 +25,6 @@ sign in on a station tablet with a personal PIN instead.
 3. Invite still pending? Click **Resend** to send it again with a fresh link, or **Revoke** to cancel
    it.
 
-## Add floor-only staff (no email)
-1. Click **Invite**, turn on **No email: floor PIN only**.
-2. Enter their **Name** and **Role** (Presser, Packer or Receiver), then set a **Floor PIN** (4–6
-   digits, unique in your company — it's shown only once). Click **Add and set PIN**.
-3. They sign in on any paired station tablet with that PIN — see [Floor tablet
-   setup](floor-tablet-setup.md).
-
 ## Change a role, reset a PIN, or remove someone
 1. Find them on **Settings → Team**, click their **Role** to change it — this applies right away.
 2. Click **PIN** to set a new floor PIN for them.
@@ -50,4 +43,4 @@ sign in (or be blocked, if deactivated) right away.
   invited person's email link says it doesn't work and they haven't used it yet.
 - Send: the person's name, their role, and the exact message shown. Don't send their PIN.
 
-Related: [Floor tablet setup](floor-tablet-setup.md), [Plans and billing](plans-and-billing.md).
+Related: [Plans and billing](plans-and-billing.md).

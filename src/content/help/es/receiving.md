@@ -55,4 +55,4 @@ cambió).
 - Envía: el número de la orden o el nombre de la hoja, y lo que mostraba la pantalla. No envíes una
   foto de un albarán con la dirección de un comprador.
 
-Relacionado: [Configurar la tableta del taller](floor-tablet-setup.md), [Hojas y proveedores](gang-sheets-and-vendors.md).
+Relacionado: [Hojas y proveedores](gang-sheets-and-vendors.md).

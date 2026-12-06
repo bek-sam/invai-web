@@ -45,4 +45,4 @@ El estado de la hoja pasa de **Impresa** a **Recibida**, y sus transferencias ap
 - Envía: el nombre de la hoja, los números de pedido que trae, y una captura de la vista previa. No
   envíes la dirección del comprador.
 
-Relacionado: [Mapeo de SKU](sku-mapping.md), [Configurar la tableta del taller](floor-tablet-setup.md).
+Relacionado: [Mapeo de SKU](sku-mapping.md).

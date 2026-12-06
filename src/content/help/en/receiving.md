@@ -52,4 +52,4 @@ The PO's status moves toward **Received** (or **Partly received**), the sheet sh
 - Send: the PO number or sheet name, and what the screen showed. Don't send a photo of a packing
   slip with a buyer's address on it.
 
-Related: [Floor tablet setup](floor-tablet-setup.md), [Gang sheets and vendors](gang-sheets-and-vendors.md).
+Related: [Gang sheets and vendors](gang-sheets-and-vendors.md).

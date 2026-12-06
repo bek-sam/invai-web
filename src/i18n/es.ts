@@ -190,6 +190,15 @@ export const es: Messages = {
     rendered: "Generado",
   },
   assistant: {
+    copied: "Copiado",
+    copy: "Copiar",
+    earlier: "Anteriores",
+    heading: "Asistente de InvAI",
+    headingSub: "Respuestas con los datos de tu propia tienda · solo lectura",
+    hint: "Enter para enviar · Shift+Enter para nueva línea · Revisa los números importantes",
+    poweredBy: "Claude",
+    thinking: "Pensando…",
+    today: "Hoy",
     badge: {
       sample: "Datos de muestra",
     },

@@ -43,4 +43,4 @@ station on the floor tablet, ready to scan.
 - Send: the sheet name, the order numbers on it, and a screenshot of the preview. Don't send the
   buyer's address.
 
-Related: [SKU mapping](sku-mapping.md), [Floor tablet setup](floor-tablet-setup.md).
+Related: [SKU mapping](sku-mapping.md).

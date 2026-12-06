@@ -15,7 +15,6 @@ export const CHECKLIST_STEPS: { key: ChecklistStepKey; to: string }[] = [
   { key: "carrier", to: "/settings/shipping" },
   { key: "costsSet", to: "/settings/costs" },
   { key: "staffInvited", to: "/settings/team" },
-  { key: "tabletPaired", to: "/settings/stations" },
   { key: "planChosen", to: "/settings/billing" },
 ];
 

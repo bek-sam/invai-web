@@ -33,7 +33,6 @@ const SHOP_ROUTES = [
   "/settings/team",
   "/settings/channels",
   "/settings/vendors",
-  "/settings/stations",
   "/settings/costs",
   "/settings/billing",
   "/settings/audit",

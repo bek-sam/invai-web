@@ -185,6 +185,15 @@ export const en = {
     rendered: "Rendered",
   },
   assistant: {
+    copied: "Copied",
+    copy: "Copy",
+    earlier: "Earlier",
+    heading: "InvAI Assistant",
+    headingSub: "Answers from your shop's own data · read-only",
+    hint: "Enter to send · Shift+Enter for a new line · Check important numbers",
+    poweredBy: "Claude",
+    thinking: "Thinking…",
+    today: "Today",
     badge: {
       sample: "Sample data",
     },

@@ -50,7 +50,6 @@ import { Route as AppSettingsCostsRouteImport } from './routes/_app/settings/cos
 import { Route as AppSettingsInventoryRouteImport } from './routes/_app/settings/inventory'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsShippingRouteImport } from './routes/_app/settings/shipping'
-import { Route as AppSettingsStationsRouteImport } from './routes/_app/settings/stations'
 import { Route as AppSettingsTeamRouteImport } from './routes/_app/settings/team'
 import { Route as AppSettingsVendorsRouteImport } from './routes/_app/settings/vendors'
 import { Route as AppVendorIndexRouteImport } from './routes/_app/vendor/index'
@@ -273,11 +272,6 @@ const AppSettingsShippingRoute = AppSettingsShippingRouteImport.update({
   path: '/settings/shipping',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsStationsRoute = AppSettingsStationsRouteImport.update({
-  id: '/settings/stations',
-  path: '/settings/stations',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsTeamRoute = AppSettingsTeamRouteImport.update({
   id: '/settings/team',
   path: '/settings/team',
@@ -401,7 +395,6 @@ export interface FileRoutesByFullPath {
   '/settings/inventory': typeof AppSettingsInventoryRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/shipping': typeof AppSettingsShippingRoute
-  '/settings/stations': typeof AppSettingsStationsRoute
   '/settings/team': typeof AppSettingsTeamRoute
   '/settings/vendors': typeof AppSettingsVendorsRoute
   '/vendor/shops': typeof AppVendorShopsRoute
@@ -459,7 +452,6 @@ export interface FileRoutesByTo {
   '/settings/inventory': typeof AppSettingsInventoryRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/shipping': typeof AppSettingsShippingRoute
-  '/settings/stations': typeof AppSettingsStationsRoute
   '/settings/team': typeof AppSettingsTeamRoute
   '/settings/vendors': typeof AppSettingsVendorsRoute
   '/vendor/shops': typeof AppVendorShopsRoute
@@ -519,7 +511,6 @@ export interface FileRoutesById {
   '/_app/settings/inventory': typeof AppSettingsInventoryRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/shipping': typeof AppSettingsShippingRoute
-  '/_app/settings/stations': typeof AppSettingsStationsRoute
   '/_app/settings/team': typeof AppSettingsTeamRoute
   '/_app/settings/vendors': typeof AppSettingsVendorsRoute
   '/_app/vendor/shops': typeof AppVendorShopsRoute
@@ -579,7 +570,6 @@ export interface FileRouteTypes {
     | '/settings/inventory'
     | '/settings/notifications'
     | '/settings/shipping'
-    | '/settings/stations'
     | '/settings/team'
     | '/settings/vendors'
     | '/vendor/shops'
@@ -637,7 +627,6 @@ export interface FileRouteTypes {
     | '/settings/inventory'
     | '/settings/notifications'
     | '/settings/shipping'
-    | '/settings/stations'
     | '/settings/team'
     | '/settings/vendors'
     | '/vendor/shops'
@@ -696,7 +685,6 @@ export interface FileRouteTypes {
     | '/_app/settings/inventory'
     | '/_app/settings/notifications'
     | '/_app/settings/shipping'
-    | '/_app/settings/stations'
     | '/_app/settings/team'
     | '/_app/settings/vendors'
     | '/_app/vendor/shops'
@@ -1020,13 +1008,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsShippingRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings/stations': {
-      id: '/_app/settings/stations'
-      path: '/settings/stations'
-      fullPath: '/settings/stations'
-      preLoaderRoute: typeof AppSettingsStationsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings/team': {
       id: '/_app/settings/team'
       path: '/settings/team'
@@ -1163,7 +1144,6 @@ interface AppRouteChildren {
   AppSettingsInventoryRoute: typeof AppSettingsInventoryRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsShippingRoute: typeof AppSettingsShippingRoute
-  AppSettingsStationsRoute: typeof AppSettingsStationsRoute
   AppSettingsTeamRoute: typeof AppSettingsTeamRoute
   AppSettingsVendorsRoute: typeof AppSettingsVendorsRoute
   AppVendorShopsRoute: typeof AppVendorShopsRoute
@@ -1211,7 +1191,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsInventoryRoute: AppSettingsInventoryRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsShippingRoute: AppSettingsShippingRoute,
-  AppSettingsStationsRoute: AppSettingsStationsRoute,
   AppSettingsTeamRoute: AppSettingsTeamRoute,
   AppSettingsVendorsRoute: AppSettingsVendorsRoute,
   AppVendorShopsRoute: AppVendorShopsRoute,

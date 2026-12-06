@@ -17,7 +17,7 @@ import {
 } from "@invai/ui";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { KeyRound, Loader2, Mail, UserPlus } from "lucide-react";
+import { Loader2, Mail, UserPlus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../../components/confirm-dialog";
@@ -189,23 +189,6 @@ function TeamPage() {
       ),
     },
     {
-      accessorKey: "hasPin",
-      header: t("team.pin", "Floor PIN"),
-      cell: ({ row }) =>
-        row.original.hasPin ? (
-          // relative: an sr-only label is absolutely placed; keep it inside the table's scroll box.
-          <span className="relative">
-            <span aria-hidden>✓</span>
-            <span className="sr-only">{t("team.hasPin", "PIN set")}</span>
-          </span>
-        ) : (
-          <span className="relative">
-            <span aria-hidden>—</span>
-            <span className="sr-only">{t("team.noPin", "No PIN")}</span>
-          </span>
-        ),
-    },
-    {
       accessorKey: "lastSeenAt",
       header: t("team.lastSeen", "Last seen"),
       cell: ({ row }) =>
@@ -245,12 +228,6 @@ function TeamPage() {
           );
         return (
           <span className="flex justify-end gap-1">
-            {me.org.type === "shop" && u.status === "active" && (
-              <Button size="sm" variant="ghost" onClick={() => setPinFor(u)}>
-                <KeyRound />
-                {t("team.setPin", "PIN")}
-              </Button>
-            )}
             {u.status === "deactivated" ? (
               <Button size="sm" variant="ghost" onClick={() => reactivate.mutate({ userId: u.id })}>
                 {t("team.reactivate", "Reactivate")}
@@ -274,7 +251,7 @@ function TeamPage() {
   return (
     <Page
       title={t("nav.team")}
-      description={t("team.subtitle", "Who can sign in, what they can do, and floor PINs.")}
+      description={t("team.subtitle", "Who can sign in and what they can do.")}
       actions={
         manage && (
           <Button onClick={() => setInviteOpen(true)}>
@@ -304,7 +281,7 @@ function TeamPage() {
       {inviteOpen && (
         <InviteDialog
           roles={roles}
-          pinOnlyAllowed={me.org.type === "shop"}
+          pinOnlyAllowed={false}
           pendingEmails={pendingEmails}
           onClose={() => setInviteOpen(false)}
           onDone={invalidate}

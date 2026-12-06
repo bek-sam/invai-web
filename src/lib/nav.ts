@@ -31,7 +31,6 @@ import {
   Shirt,
   ShoppingCart,
   Sparkles,
-  Tablet,
   Truck,
   Type,
   Users,
@@ -322,14 +321,6 @@ export const SHOP_NAV: NavGroup[] = [
         icon: Warehouse,
         permission: "inventory.read",
         keywords: "blank supplier api key velocity reorder",
-      },
-      {
-        key: "stationsSettings",
-        to: "/settings/stations",
-        labelKey: "nav.stations",
-        icon: Tablet,
-        permission: "stations.manage",
-        keywords: "tablet token qr",
       },
       {
         key: "costs",

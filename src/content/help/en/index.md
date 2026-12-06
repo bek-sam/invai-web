@@ -13,7 +13,6 @@ updated: 2026-09-28
 3. [Build a gang sheet and send it to your vendor](gang-sheets-and-vendors.md)
 
 ## The floor
-4. [Pair a floor tablet, sign in with a PIN, and scan](floor-tablet-setup.md)
 5. [Receive blanks, vendor transfers, or do a stock count](receiving.md)
 
 ## Shipping

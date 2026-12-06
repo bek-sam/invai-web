@@ -1,10 +1,24 @@
 import type { MarketRecommendation } from "@invai/contracts";
-import { Button, cn, RelativeTime, Textarea } from "@invai/ui";
+import { Badge, Button, cn, Textarea } from "@invai/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import { Bot, Loader2, MessageSquarePlus, Send, Square, User, Wrench } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUp,
+  BarChart3,
+  CalendarClock,
+  Check,
+  Copy,
+  Loader2,
+  Megaphone,
+  MessageSquarePlus,
+  Sparkles,
+  Square,
+  Tag,
+  TrendingUp,
+  Truck,
+} from "lucide-react";
+import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AssistantAnswer } from "../../components/assistant-answer";
 import { RecommendationCard } from "../../components/market/recommendation-card";
@@ -49,17 +63,84 @@ export function assistantErrorMessage(
   }
 }
 
+interface ToolStep {
+  name: string;
+  label: string;
+  done: boolean;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
-  tools: string[];
+  tools: ToolStep[];
   error?: string;
   streaming?: boolean;
   /** True when any tool result behind this message rested on a mock source (spec AC3, AC30). */
   mock?: boolean;
   /** Recommendation ids shown by this message's tool results (spec AC33), newest turn first. */
   recommendationIds?: string[];
+}
+
+type Starter = { text: string; icon: ComponentType<{ className?: string }> };
+
+function isToday(iso: string): boolean {
+  const d = new Date(iso);
+  const now = new Date();
+  return d.toDateString() === now.toDateString();
+}
+
+/** The brand mark used for the assistant: a gradient circle with sparkles. */
+function AssistantMark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+  return (
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-sm",
+        size === "sm" && "size-7",
+        size === "md" && "size-9",
+        size === "lg" && "size-14",
+      )}
+    >
+      <Sparkles className={size === "lg" ? "size-7" : "size-4"} />
+    </span>
+  );
+}
+
+function ThinkingDots({ label }: { label: string }) {
+  return (
+    <span className="flex items-center gap-2 py-1 text-sm text-muted-foreground" role="status">
+      <span className="flex gap-1">
+        {[0, 150, 300].map((d) => (
+          <span
+            key={d}
+            className="size-1.5 animate-bounce rounded-full bg-primary/70"
+            style={{ animationDelay: `${d}ms` }}
+          />
+        ))}
+      </span>
+      {label}
+    </span>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(text).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        });
+      }}
+      className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+    >
+      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+      {copied ? t("assistant.copied", "Copied") : t("assistant.copy", "Copy")}
+    </button>
+  );
 }
 
 function AssistantPage() {
@@ -73,25 +154,46 @@ function AssistantPage() {
     Record<string, MarketRecommendation>
   >({});
   const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const conversations = useQuery(
     orpc.ai.assistant.conversations.queryOptions({ input: { limit: 30 }, retry: false }),
   );
   const credits = useQuery(orpc.ai.credits.balance.queryOptions({ input: {}, retry: false }));
 
+  // Follow the answer as it streams in.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
-  }, []);
+    const el = scrollRef.current;
+    if (el && messages.length > 0) el.scrollTo({ top: el.scrollHeight });
+  }, [messages]);
 
-  const starters = [
-    t("assistant.starter.review", "Give me a weekly business review"),
-    t("assistant.starter.ads", "Are my ads paying off?"),
-    t("assistant.starter.designs", "Which designs are rising or falling?"),
-    t("assistant.starter.shipping", "Am I shipping on time?"),
+  // Grow the composer with its text, up to its max height.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the text changes
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [input]);
+
+  const starters: Starter[] = [
+    { text: t("assistant.starter.review", "Give me a weekly business review"), icon: BarChart3 },
+    { text: t("assistant.starter.ads", "Are my ads paying off?"), icon: Megaphone },
+    {
+      text: t("assistant.starter.designs", "Which designs are rising or falling?"),
+      icon: TrendingUp,
+    },
+    { text: t("assistant.starter.shipping", "Am I shipping on time?"), icon: Truck },
     // Market signals starters (spec "User flow" step 1, AC2), alongside the wave 17 starters.
-    t("assistant.starter.marketTrend", "Which of my designs are trending?"),
-    t("assistant.starter.marketPrice", "Am I priced right on Amazon?"),
-    t("assistant.starter.marketSeason", "When should I get ready for the holidays?"),
+    {
+      text: t("assistant.starter.marketTrend", "Which of my designs are trending?"),
+      icon: Sparkles,
+    },
+    { text: t("assistant.starter.marketPrice", "Am I priced right on Amazon?"), icon: Tag },
+    {
+      text: t("assistant.starter.marketSeason", "When should I get ready for the holidays?"),
+      icon: CalendarClock,
+    },
   ];
 
   // Fetches the full recommendation records (band, params, vote, mock) for ids carried on a
@@ -110,6 +212,13 @@ function AssistantPage() {
     } catch {
       // Best-effort: the card still renders the answer text without vote cards.
     }
+  }
+
+  function newChat() {
+    abortRef.current?.abort();
+    setConversationId(undefined);
+    setMessages([]);
+    inputRef.current?.focus();
   }
 
   async function openConversation(id: string) {
@@ -161,15 +270,27 @@ function AssistantPage() {
         else if (ev.type === "tool_call")
           patch((m) => ({
             ...m,
-            tools: [...m.tools, t(`assistant.tool.${ev.name}`, ev.name.replace(/_/g, " "))],
+            tools: [
+              ...m.tools,
+              {
+                name: ev.name,
+                label: t(`assistant.tool.${ev.name}`, ev.name.replace(/_/g, " ")),
+                done: false,
+              },
+            ],
           }));
         else if (ev.type === "tool_result") {
           const newIds = ev.recommendations?.map((r) => r.id) ?? [];
-          patch((m) => ({
-            ...m,
-            mock: m.mock || ev.mock === true,
-            recommendationIds: [...new Set([...(m.recommendationIds ?? []), ...newIds])],
-          }));
+          patch((m) => {
+            const idx = m.tools.findIndex((s) => s.name === ev.name && !s.done);
+            const tools = m.tools.map((s, i) => (i === idx ? { ...s, done: true } : s));
+            return {
+              ...m,
+              tools,
+              mock: m.mock || ev.mock === true,
+              recommendationIds: [...new Set([...(m.recommendationIds ?? []), ...newIds])],
+            };
+          });
           void hydrateRecommendations(newIds);
         } else if (ev.type === "error")
           patch((m) => ({ ...m, error: assistantErrorMessage(t, ev.code, ev.message) }));
@@ -178,7 +299,11 @@ function AssistantPage() {
     } catch (e) {
       if (!controller.signal.aborted) patch((m) => ({ ...m, error: errorMessage(e) }));
     } finally {
-      patch((m) => ({ ...m, streaming: false }));
+      patch((m) => ({
+        ...m,
+        streaming: false,
+        tools: m.tools.map((s) => ({ ...s, done: true })),
+      }));
       setStreaming(false);
       abortRef.current = null;
       void queryClient.invalidateQueries({ queryKey: orpc.ai.assistant.conversations.key() });
@@ -186,57 +311,85 @@ function AssistantPage() {
     }
   }
 
+  const items = conversations.data?.items ?? [];
+  const groups = [
+    { label: t("assistant.today", "Today"), items: items.filter((c) => isToday(c.updatedAt)) },
+    { label: t("assistant.earlier", "Earlier"), items: items.filter((c) => !isToday(c.updatedAt)) },
+  ].filter((g) => g.items.length > 0);
+
   return (
-    <div className="mx-auto flex h-[calc(100dvh-5.5rem)] w-full max-w-6xl gap-4 sm:h-[calc(100dvh-8rem)]">
-      <aside className="hidden w-60 shrink-0 flex-col gap-2 lg:flex">
-        <Button
-          variant="outline"
-          onClick={() => {
-            abortRef.current?.abort();
-            setConversationId(undefined);
-            setMessages([]);
-          }}
-        >
+    <div className="mx-auto flex h-[calc(100dvh-5.5rem)] w-full max-w-7xl gap-4 sm:h-[calc(100dvh-8rem)]">
+      <aside className="hidden w-64 shrink-0 flex-col gap-3 rounded-xl border border-border bg-card p-3 lg:flex">
+        <Button onClick={newChat} className="w-full justify-start">
           <MessageSquarePlus />
           {t("assistant.new", "New chat")}
         </Button>
-        <div className="flex-1 overflow-y-auto">
+        <div className="-mx-1 flex-1 overflow-y-auto px-1">
           {conversations.isError ? (
             <ErrorState error={conversations.error} compact />
           ) : (
-            conversations.data?.items.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => void openConversation(c.id)}
-                className={cn(
-                  "block w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent",
-                  c.id === conversationId && "bg-accent",
-                )}
-              >
-                <span className="block truncate">{c.title}</span>
-                <RelativeTime value={c.updatedAt} className="text-xs text-muted-foreground" />
-              </button>
+            groups.map((g) => (
+              <div key={g.label} className="mb-3">
+                <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {g.label}
+                </p>
+                {g.items.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => void openConversation(c.id)}
+                    className={cn(
+                      "block w-full truncate rounded-md px-2 py-1.5 text-left text-sm text-foreground/80 hover:bg-accent hover:text-foreground",
+                      c.id === conversationId && "bg-accent font-medium text-foreground",
+                    )}
+                  >
+                    {c.title}
+                  </button>
+                ))}
+              </div>
             ))
           )}
         </div>
         {credits.data && (
-          <p className="text-xs text-muted-foreground">
+          <p className="border-t border-border pt-2 text-xs text-muted-foreground">
             {t("assistant.credits", "{{n}} AI credits left", { n: credits.data.remaining })}
           </p>
         )}
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col rounded-lg border border-border bg-card">
-        <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <header className="flex items-center gap-3 border-b border-border px-4 py-3">
+          <AssistantMark />
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-base font-semibold leading-tight">
+              {t("assistant.heading", "InvAI Assistant")}
+            </h1>
+            <p className="truncate text-xs text-muted-foreground">
+              {t("assistant.headingSub", "Answers from your shop's own data · read-only")}
+            </p>
+          </div>
+          <Badge variant="outline" className="gap-1.5">
+            <span className="size-1.5 rounded-full bg-success" />
+            {t("assistant.poweredBy", "Claude")}
+          </Badge>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            onClick={newChat}
+            aria-label={t("assistant.new", "New chat")}
+          >
+            <MessageSquarePlus />
+          </Button>
+        </header>
+
+        <div ref={scrollRef} className="flex-1 overflow-y-auto">
           {messages.length === 0 ? (
-            <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-10 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Bot className="size-6" />
-              </span>
-              <div>
-                <h1 className="text-lg font-semibold">
+            <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 px-4 py-12 text-center">
+              <AssistantMark size="lg" />
+              <div className="space-y-2">
+                <h2 className="text-2xl font-semibold tracking-tight">
                   {t("assistant.title", "Ask about your shop")}
-                </h1>
+                </h2>
                 <p className="text-sm text-muted-foreground">
                   {t(
                     "assistant.subtitle",
@@ -244,123 +397,153 @@ function AssistantPage() {
                   )}
                 </p>
               </div>
-              <div className="flex flex-wrap justify-center gap-2">
-                {starters.map((s) => (
+              <div className="grid w-full gap-2 sm:grid-cols-2">
+                {starters.map(({ text: s, icon: Icon }) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => void ask(s)}
-                    className="rounded-full border border-border px-3 py-1.5 text-sm hover:bg-accent"
+                    className="group flex items-center gap-3 rounded-xl border border-border bg-background p-3 text-left text-sm transition hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm"
                   >
+                    <span
+                      aria-hidden
+                      className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
+                    >
+                      <Icon className="size-4" />
+                    </span>
                     {s}
                   </button>
                 ))}
               </div>
             </div>
           ) : (
-            <ol className="flex flex-col gap-4" aria-live="polite">
-              {messages.map((m) => (
-                <li
-                  key={m.id}
-                  className={cn("flex gap-3", m.role === "user" && "flex-row-reverse")}
-                >
-                  <span
-                    className={cn(
-                      "flex size-7 shrink-0 items-center justify-center rounded-full",
-                      m.role === "user" ? "bg-muted" : "bg-primary/10 text-primary",
-                    )}
-                  >
-                    {m.role === "user" ? <User className="size-4" /> : <Bot className="size-4" />}
-                  </span>
-                  <div
-                    className={cn(
-                      "max-w-[85%] rounded-lg px-3 py-2 text-sm",
-                      m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted/50",
-                    )}
-                  >
-                    {(m.tools.length > 0 || m.mock) && (
-                      <p className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        {m.tools.length > 0 && (
-                          <span className="flex items-center gap-1">
-                            <Wrench className="size-3" />
-                            {m.tools.join(" · ")}
-                          </span>
-                        )}
-                        {m.mock && <SampleDataBadge />}
-                      </p>
-                    )}
-                    {m.role === "user" ? (
-                      <p className="whitespace-pre-wrap">{m.text}</p>
-                    ) : (
-                      <AssistantAnswer text={m.text} />
-                    )}
-                    {m.streaming && !m.text && (
-                      <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                    )}
-                    {m.error && <p className="mt-1 text-xs text-danger">{m.error}</p>}
-                    {m.recommendationIds && m.recommendationIds.length > 0 && (
-                      <div className="mt-2 flex flex-col gap-2">
-                        {m.recommendationIds.map((id) => {
-                          const rec = recommendationsById[id];
-                          return rec ? (
-                            <RecommendationCard
-                              key={id}
-                              rec={rec}
-                              onVoted={(updated) =>
-                                setRecommendationsById((prev) => ({ ...prev, [id]: updated }))
-                              }
-                            />
-                          ) : null;
-                        })}
+            <ol className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6" aria-live="polite">
+              {messages.map((m) =>
+                m.role === "user" ? (
+                  <li key={m.id} className="flex justify-end">
+                    <p className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm text-primary-foreground shadow-sm">
+                      {m.text}
+                    </p>
+                  </li>
+                ) : (
+                  <li key={m.id} className="flex gap-3">
+                    <AssistantMark size="sm" />
+                    <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+                      {(m.tools.length > 0 || m.mock) && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {m.tools.map((s, i) => (
+                            <span
+                              // biome-ignore lint/suspicious/noArrayIndexKey: steps only append
+                              key={i}
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs",
+                                s.done
+                                  ? "border-border bg-muted/50 text-muted-foreground"
+                                  : "border-primary/30 bg-primary/5 text-primary",
+                              )}
+                            >
+                              {s.done ? (
+                                <Check className="size-3" />
+                              ) : (
+                                <Loader2 className="size-3 animate-spin" />
+                              )}
+                              {s.label}
+                            </span>
+                          ))}
+                          {m.mock && <SampleDataBadge />}
+                        </div>
+                      )}
+                      <div className="text-sm leading-relaxed">
+                        <AssistantAnswer text={m.text} />
                       </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-              <div ref={bottomRef} />
+                      {m.streaming && !m.text && (
+                        <ThinkingDots label={t("assistant.thinking", "Thinking…")} />
+                      )}
+                      {m.error && (
+                        <p className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">
+                          {m.error}
+                        </p>
+                      )}
+                      {m.recommendationIds && m.recommendationIds.length > 0 && (
+                        <div className="flex flex-col gap-2">
+                          {m.recommendationIds.map((id) => {
+                            const rec = recommendationsById[id];
+                            return rec ? (
+                              <RecommendationCard
+                                key={id}
+                                rec={rec}
+                                onVoted={(updated) =>
+                                  setRecommendationsById((prev) => ({ ...prev, [id]: updated }))
+                                }
+                              />
+                            ) : null;
+                          })}
+                        </div>
+                      )}
+                      {!m.streaming && m.text && <CopyButton text={m.text} />}
+                    </div>
+                  </li>
+                ),
+              )}
             </ol>
           )}
         </div>
+
         <form
-          className="flex items-end gap-2 border-t border-border p-3"
+          className="border-t border-border bg-background/60 px-4 pb-3 pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             void ask(input);
           }}
         >
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void ask(input);
-              }
-            }}
-            rows={1}
-            maxLength={4000}
-            placeholder={t("assistant.placeholder", "Ask about profit, orders, stock…")}
-            className="max-h-40 min-h-10 resize-none"
-            aria-label={t("assistant.placeholder", "Ask about profit, orders, stock…")}
-          />
-          {streaming ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => abortRef.current?.abort()}
-              aria-label={t("assistant.stop", "Stop")}
-            >
-              <Square />
-            </Button>
-          ) : (
-            // Not disabled by an empty textarea: `ask()` already no-ops on a blank message, and
-            // QA's e2e (`e2e/market.spec.ts`, `askStarter`) polls this exact button for "streaming
-            // finished" after a starter click, which never fills the textarea.
-            <Button type="submit" size="icon" aria-label={t("assistant.send", "Send")}>
-              <Send />
-            </Button>
-          )}
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-border bg-background p-2 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15">
+            <Textarea
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void ask(input);
+                }
+              }}
+              rows={1}
+              maxLength={4000}
+              placeholder={t("assistant.placeholder", "Ask about profit, orders, stock…")}
+              className="max-h-40 min-h-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
+              aria-label={t("assistant.placeholder", "Ask about profit, orders, stock…")}
+            />
+            {streaming ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="rounded-full"
+                onClick={() => abortRef.current?.abort()}
+                aria-label={t("assistant.stop", "Stop")}
+              >
+                <Square />
+              </Button>
+            ) : (
+              // Not disabled by an empty textarea: `ask()` already no-ops on a blank message, and
+              // QA's e2e (`e2e/market.spec.ts`, `askStarter`) polls this exact button for "streaming
+              // finished" after a starter click, which never fills the textarea.
+              <Button
+                type="submit"
+                size="icon"
+                className="rounded-full"
+                aria-label={t("assistant.send", "Send")}
+              >
+                <ArrowUp />
+              </Button>
+            )}
+          </div>
+          <p className="mx-auto mt-1.5 max-w-3xl text-center text-[11px] text-muted-foreground">
+            {t(
+              "assistant.hint",
+              "Enter to send · Shift+Enter for a new line · Check important numbers",
+            )}
+          </p>
         </form>
       </div>
     </div>

@@ -13,7 +13,6 @@ updated: 2026-09-28
 3. [Arma un gang sheet y envíalo a tu proveedor](gang-sheets-and-vendors.md)
 
 ## El taller
-4. [Vincula una tableta del taller, entra con tu PIN, y escanea](floor-tablet-setup.md)
 5. [Recibe prendas, transferencias del proveedor, o haz un conteo](receiving.md)
 
 ## Envíos

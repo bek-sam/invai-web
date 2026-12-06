@@ -27,14 +27,14 @@ const all: Checklist = Object.fromEntries(
 ) as Checklist;
 
 describe("setup checklist", () => {
-  it("has the 11 steps, each linking to where it's done", () => {
-    expect(CHECKLIST_STEPS).toHaveLength(11);
-    expect(new Set(CHECKLIST_STEPS.map((s) => s.key)).size).toBe(11);
+  it("has the 10 steps, each linking to where it's done", () => {
+    expect(CHECKLIST_STEPS).toHaveLength(10);
+    expect(new Set(CHECKLIST_STEPS.map((s) => s.key)).size).toBe(10);
     for (const s of CHECKLIST_STEPS) expect(s.to).toMatch(/^\/(settings|catalog)\//);
   });
 
   it("counts progress and hides when complete or dismissed", () => {
-    expect(checklistProgress(none)).toEqual({ done: 0, total: 11, complete: false });
+    expect(checklistProgress(none)).toEqual({ done: 0, total: 10, complete: false });
     expect(checklistProgress({ ...none, carrier: true, costsSet: true }).done).toBe(2);
     expect(showChecklist(none)).toBe(true);
     expect(showChecklist(all)).toBe(false);
